@@ -61,7 +61,7 @@ LOSS_SHRINK = 0.5
 MIN_BUY_SOL = 0.015
 MAX_EXPOSURE_SOL = 0.72
 MAX_MAIN = 6
-BUY_SLIP_BPS = 800
+BUY_SLIP_BPS = 700
 # exits
 TAKE_PROFIT = 0.24
 TRAIL_ARM = 0.14
@@ -74,7 +74,8 @@ WHALE_SELL_FRAC = 0.05
 # session (~6h window)
 STOP_ENTRIES_AFTER = 82_000
 FLATTEN_AFTER = 90_000
-# guardrail pacing
+# guardrail pacing: probes only fill a pace gap toward TARGET_COINS,
+# one at a time, never reusing a coin, sold as soon as the fill lands.
 TARGET_COINS = 24
 PACE_SECS = 7_200
 PROBE_SOL = 0.012
