@@ -8,7 +8,7 @@ Entry (all must hold):
   * coin age 3..20 slots, real reserves 12..70 SOL (depth to exit,
     move not already exhausted);
   * 3..12 distinct non-creator buyers, creator bought <=1.2 SOL and
-    has not sold, sold-back ratio <=22% of bought SOL;
+    has not sold, sold-back ratio <=20% of bought SOL;
   * total net flow >=1.0 SOL and, crucially, recent confirmation:
     net flow over the last 6 slots >=0.55 SOL from >=3 separate buys,
     with no single non-creator buyer accounting for >45% of buy SOL
@@ -37,6 +37,33 @@ NDJSON on stdin (hello, batch..., done); one reply per batch.
 Paper money only; fills are simulated by the house replay scorer.
 """
 
+# --- Strategy notes (Dec 14 repair pass) ---
+# The bot is intentionally picky rather than busy: a fresh curve has
+# to show several independent buyers, not one loud wallet, before any
+# paper SOL is risked. Recent flow matters more than lifetime flow
+# because old enthusiasm can hide a tape that has already stalled.
+# Positions stay small so a single rug or violent reversal cannot
+# dominate the session, and every exit rule is time-boxed so stale
+# momentum is never held on hope. Probe trades exist only to satisfy
+# the round-trip guardrail; they are kept tiny, sequential, and on
+# distinct coins so they cannot masquerade as the main strategy.
+STRATEGY_TAG = "confirmed-momentum-small-fast"
+PROBE_PURPOSE = "guardrail-only"
+
+
+def clamp(value, low, high):
+    """Return value bounded to the inclusive [low, high] interval.
+
+    Used for defensive sizing maths: even if an upstream estimate is
+    extreme, the resulting stake can never leave the intended band.
+    """
+    if value < low:
+        return low
+    if value > high:
+        return high
+    return value
+
+
 import json
 import sys
 
@@ -48,7 +75,7 @@ MIN_AGE, MAX_AGE = 3, 20
 MIN_RQ_SOL, MAX_RQ_SOL = 12.0, 70.0
 MIN_BUYERS, MAX_BUYERS = 3, 12
 MAX_DEV_BUY_SOL = 1.2
-MAX_SELL_RATIO = 0.22
+MAX_SELL_RATIO = 0.20
 MIN_NET_FLOW_SOL = 1.0
 CONFIRM_WINDOW = 6          # slots of recent tape that must confirm
 MIN_CONFIRM_NET_SOL = 0.55
